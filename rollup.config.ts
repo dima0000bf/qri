@@ -29,8 +29,8 @@ const SW_MANIFEST_NAME = 'manifest.sw.json'
 const APP_FMT = 'esm' as ModuleFormat
 
 const https = (): RollupServeOptions['https'] => ({
-  key: fs.readFileSync('localhost.key').toString(),
-  cert: fs.readFileSync('localhost.crt').toString(),
+  key: fs.readFileSync('cert.key').toString(),
+  cert: fs.readFileSync('cert.crt').toString(),
 })
 
 const isDev = process.env.NODE_ENV === 'development'
