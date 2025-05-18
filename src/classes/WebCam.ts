@@ -1,5 +1,5 @@
 import { detectFacingMode, FacingMode } from '@/types/facing'
-import { enumerateDevices, getDeviceById, getDeviceByName } from '@/util/device'
+import { getDeviceById, getDeviceByName } from '@/util/device'
 import { action, computed, makeObservable, observable } from 'mobx'
 
 const MAX_CAM_WIDTH = 500 //window.innerWidth * 2
@@ -11,9 +11,10 @@ export class WebCam {
   }
 
   @observable.ref public $stream?: MediaStream
-  @observable.ref public $video?: HTMLVideoElement
-  @observable.ref public $capabilities?: MediaTrackSettings
+  @observable.ref public $settings?: MediaTrackSettings
+  @observable.ref public $capabilities?: MediaTrackCapabilities
   @observable public $deviceName?: string
+  @observable public $isTorchOn = false
 
   @observable.ref private $track?: MediaStreamTrack | null
 
@@ -42,6 +43,7 @@ export class WebCam {
       zoom: 0,
       width: { ideal: MAX_CAM_WIDTH },
       height: { ideal: MAX_CAM_HEIGHT },
+      focusMode: { ideal: 'continuous' },
     }
 
     if (deviceId) {
@@ -61,70 +63,50 @@ export class WebCam {
     this.$stream?.stop?.()
   }
 
-  /** @deprecated */
-  public async turnOnLight() {
-    /////////////////
-    // const media = await navigator.mediaDevices.getUserMedia({
-    //   video: {
-    //     torch: true,
-    //     advanced: [
-    //       {
-    //         torch: true,
-    //       },
-    //     ],
-    //   },
-    // })
+  public async toggleLight() {
+    this.$isTorchOn = !this.$isTorchOn
 
-    const devices = await enumerateDevices()
-    const last = devices.at(-1)
-
-    const media = await navigator.mediaDevices.getUserMedia({
-      video: { deviceId: last?.deviceId },
+    // this might not work, if device with torch and current camera are different
+    // In that case u need find device with torch manually
+    await this.$track?.applyConstraints({
+      advanced: [{ torch: this.$isTorchOn }],
     })
+  }
 
-    const track = media.getVideoTracks()[0]
-
-    await track.applyConstraints({
-      advanced: [{ torch: true }],
+  public async setSize(w: number, h: number) {
+    await this.$track?.applyConstraints({
+      // its on purpose
+      width: h,
+      height: w,
     })
+  }
 
-    // ------------------
-    // if (!this.$track) return
+  public async setZoom(scale0_1: number) {
+    const min = this.$capabilities?.zoom?.min || 0
+    const max = this.$capabilities?.zoom?.max || 0
+    const zoom = min + (max - min) * scale0_1
 
-    // this.$track!.applyConstraints({
-    //   advanced: [{ torch: true }],
-    // })
+    console.log(zoom)
+
+    await this.$track?.applyConstraints({ zoom: { ideal: zoom } })
   }
 
   @action
   private async _start(constraints: MediaStreamConstraints) {
     this.$stream = await navigator.mediaDevices.getUserMedia(constraints)
-
     this.$track = this.$stream.getVideoTracks()[0]
+    this.$settings = this.$track.getSettings()
+    this.$capabilities = this.$track.getCapabilities()
 
-    this.$capabilities = this.$track.getSettings()
-
-    this.$deviceName = await getDeviceById(this.$capabilities.deviceId || '').then(
+    this.$deviceName = await getDeviceById(this.$settings.deviceId || '').then(
       d => d?.label
     )
 
-    await this.normalizeSize()
-
-    this.$video = document.createElement('video')
-    this.$video.autoplay = true
-    this.$video.disablePictureInPicture = true
-    this.$video.playsInline = true
-    this.$video.controls = false
-    this.$video.srcObject = this.$stream
-  }
-
-  private async normalizeSize() {
-    if (!this.$capabilities) return
-    if (!this.$track) return
-
     await this.$track.applyConstraints({
-      width: this.$capabilities.width,
-      height: this.$capabilities.height,
+      focusMode: 'continuous' as MeteringMode,
+    })
+    await this.$track.applyConstraints({
+      frameRate: this.$capabilities.frameRate?.max,
     })
   }
 }

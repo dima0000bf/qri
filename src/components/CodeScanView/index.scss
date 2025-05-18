@@ -38,11 +38,24 @@
   grid-template-columns: 200px 35px;
   grid-template-rows: 55px 35px;
   grid-template-areas:
+    'Z Z'
     'L F'
     'C S';
   gap: 10px;
   justify-content: center;
 
+  .zoom {
+    grid-area: Z;
+
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+    gap: 5px;
+
+    & > * {
+      width: 100%;
+    }
+  }
   .file {
     grid-area: F;
   }

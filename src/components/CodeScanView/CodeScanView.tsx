@@ -1,6 +1,6 @@
 import { WebCam } from '@/classes/WebCam'
 import { observer } from 'mobx-react-lite'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { WebCamRender } from '../WebCamRender/WebCamRender'
 import style from './index.scss'
 import { $orientation, Orientation } from '@/store/orientation'
@@ -25,18 +25,24 @@ export type CodeScanViewProps = {}
 export const CodeScanView = observer(({}: CodeScanViewProps) => {
   const nav = useNavigate()
 
-  const { $settings } = settingsStore
-
   const [cam] = useState(() => new WebCam())
   const [scan] = useState(() => new BarcodeScan())
 
+  const videBoxRef = useRef<HTMLDivElement>(null)
+
+  const { $settings } = settingsStore
   const flip = $orientation.$value === Orientation.landscape
+  const showInstall = installStore.$isInstallable && installStore.$isInstalled === false
 
   // Start cam
-  useMount(() => {
+  useMount(async () => {
     cam.stop()
 
-    cam.start($settings.camera?.name)
+    await cam.start($settings.camera?.name)
+    await cam.setSize(
+      (videBoxRef.current?.clientWidth || 0) * 2,
+      (videBoxRef.current?.clientHeight || 0) * 2
+    )
   })
   useUnmount(() => {
     scan.stop()
@@ -85,11 +91,9 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
     })
   }
 
-  const showInstall = installStore.$isInstallable && installStore.$isInstalled === false
-
   return (
     <div className={style.code_scan_box}>
-      <div className={style.video_box}>
+      <div ref={videBoxRef} className={style.video_box}>
         {cam && (
           <WebCamRender className={cn(style.video, flip && style.flip)} cam={cam} />
         )}
@@ -108,7 +112,12 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
       </div>
 
       <div className={style.controls}>
-        <Button onClick={() => cam.turnOnLight()} className={style.flash}>
+        <div className={style.zoom}>
+          <Button onClick={() => cam.setZoom(0)}>x1</Button>
+          <Button onClick={() => cam.setZoom(0.05)}>x2</Button>
+          <Button onClick={() => cam.setZoom(0.25)}>x5</Button>
+        </div>
+        <Button onClick={() => cam.toggleLight()} className={style.flash}>
           Light
         </Button>
         <Button className={style.file} onClick={handleFiles}>
