@@ -5,7 +5,7 @@ import { ShareButton } from '../_buttons/ShareButton'
 import { ClipboardButton } from '../_buttons/ClipboardButton'
 import { openLinkOrText } from '@/util/link'
 import { Button } from '../_uikit/Button'
-import EyeSVG from '@/assets/eye.svg'
+import BrowserSVG from '@/assets/browser.svg'
 
 type Props = {
   data: HistoryItem
@@ -24,19 +24,19 @@ export const Item = memo(({ data }: Props) => {
     .toLowerCase()
     .replace(',', ' ')
 
-  function handleClick() {
+  function openResult() {
     openLinkOrText(data.result.text)
   }
 
   return (
-    <div className={style.item} onClick={handleClick}>
+    <div className={style.item} onClick={openResult}>
       <div>{data.result.text}</div>
       <div className={style.controls}>
-        <div className={style.date}>{date}</div>
+        <Button className={style.date}>{date}</Button>
 
         <ShareButton data={data.result.text} />
-        <Button>
-          <EyeSVG />
+        <Button onClick={openResult}>
+          <BrowserSVG />
         </Button>
         <ClipboardButton data={data.result.text} />
       </div>

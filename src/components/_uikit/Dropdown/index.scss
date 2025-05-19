@@ -7,7 +7,6 @@ $COLOR: rgba(0, 0, 0, 0.25);
     padding: 0 5px;
 
     white-space: nowrap;
-    overflow: hidden;
 
     display: flex;
     align-items: center;
@@ -29,8 +28,5 @@ $COLOR: rgba(0, 0, 0, 0.25);
     bottom: calc(100% + 10px);
 
     min-width: 100%;
-
-    .content {
-    }
   }
 }

@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import style from './index.scss'
+import { Button } from '../Button'
 
 type Item = [id: string, body: ReactNode]
 
@@ -17,12 +18,12 @@ export function List({ content, onClick }: ListProps) {
   }
 
   return (
-    <div className={style.list}>
+    <Button>
       {content?.map(([id, body]) => (
         <div key={id} data-id={id} className={style.item} onClick={handleClick}>
           {body}
         </div>
       ))}
-    </div>
+    </Button>
   )
 }

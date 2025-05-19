@@ -7,7 +7,7 @@ import { $orientation, Orientation } from '@/store/orientation'
 import { cn } from '@/util/cn'
 import { Button } from '../_uikit/Button'
 import { CornersFrame } from '../_uikit/CornersFrame'
-import { WebcamDropdownList } from '../_dropdowns/WebcamDropdownList'
+import { WebcamDropdownList } from '../_dropdowns/WebcamSelectList'
 import { openFileDialog } from '@/util/file-dialog'
 import FolderSVG from '@/assets/folder.svg'
 import HistorySVG from '@/assets/history.svg'
@@ -20,6 +20,7 @@ import { historyStore } from '@/store/history'
 import { settingsStore } from '@/store/settings'
 import { useMount, useUnmount } from '@/hooks/useMount'
 import { installStore } from '@/store/install'
+import { Text } from '../_uikit/Text'
 
 export type CodeScanViewProps = {}
 export const CodeScanView = observer(({}: CodeScanViewProps) => {
@@ -97,6 +98,7 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
         {cam && (
           <WebCamRender className={cn(style.video, flip && style.flip)} cam={cam} />
         )}
+        {/* <img src="https://picsum.photos/375/667" /> */}
       </div>
 
       <CornersFrame />
@@ -113,21 +115,32 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
 
       <div className={style.controls}>
         <div className={style.zoom}>
-          <Button onClick={() => cam.setZoom(0)}>x1</Button>
-          <Button onClick={() => cam.setZoom(0.05)}>x2</Button>
-          <Button onClick={() => cam.setZoom(0.25)}>x5</Button>
+          <Button onClick={() => cam.setZoom(0)}>
+            <Text shadowMode="blured-spot">x1</Text>
+          </Button>
+          <Button onClick={() => cam.setZoom(0.05)}>
+            <Text shadowMode="blured-spot">x2</Text>
+          </Button>
+          <Button onClick={() => cam.setZoom(0.25)}>
+            <Text shadowMode="blured-spot">x5</Text>
+          </Button>
         </div>
         <Button onClick={() => cam.toggleLight()} className={style.flash}>
-          Light
+          <Text shadowMode="blured-spot">Light</Text>
         </Button>
         <Button className={style.file} onClick={handleFiles}>
-          <FolderSVG />
+          <Text shadowMode="blured-spot">
+            <FolderSVG />
+          </Text>
         </Button>
         <WebcamDropdownList selectId={cam.$deviceName} onSelect={handleCamSelect} />
-        <Button className={style.settings}>
-          <HistorySVG />
-        </Button>
-        <Link to={PATHS.history} className={style.settings}></Link>
+        <Link to={PATHS.history} className={style.settings}>
+          <Button className={style.settings}>
+            <Text shadowMode="blured-spot">
+              <HistorySVG />
+            </Text>
+          </Button>
+        </Link>
       </div>
     </div>
   )
