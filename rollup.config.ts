@@ -62,7 +62,6 @@ const terser = () =>
   })
 
 const server = (host: string, port: number, secure: boolean) =>
-  isDev &&
   serve({
     contentBase: DIST,
     host,
@@ -72,7 +71,6 @@ const server = (host: string, port: number, secure: boolean) =>
   })
 
 const livereloader = (port: number, secure: boolean) =>
-  isDev &&
   livereload({
     watch: DIST,
     port,
@@ -134,7 +132,7 @@ export default defineConfig(async () => {
       dir: DIST,
       format: APP_FMT,
       entryFileNames: `[name]-[hash].js`,
-      sourcemap: isDev ? 'inline' : true,
+      sourcemap: isDev,
       exports: 'named',
       manualChunks: {
         'vendor/react': ['react', 'react-dom'],
@@ -208,14 +206,8 @@ export default defineConfig(async () => {
         },
       }),
 
-      server('localhost', PORT, false),
-      server('localhost', PORT + 1, true),
-
-      server(LOCAL_IP, PORT, false),
-      server(LOCAL_IP, PORT + 1, true),
-
-      // livereloader(PORT, false),
-      // livereloader(PORT + 1, true),
+      isDev && server('0.0.0.0', PORT, false),
+      // isDev && livereloader(PORT, false),
     ],
 
     watch: {
