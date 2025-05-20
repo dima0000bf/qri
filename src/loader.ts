@@ -43,10 +43,9 @@ async function swFlow(swMan: Manifesto) {
 async function main() {
   console.log('Loader v 7')
 
-  const isHttps = window.location.protocol.startsWith('https')
   const isWeb = Capacitor.getPlatform() === 'web'
 
-  const isSWAllowed = isWeb && isHttps
+  const isSWAllowed = isWeb && !!navigator.serviceWorker?.register
 
   if (isSWAllowed) {
     const swMan = await loadSWManifest()
