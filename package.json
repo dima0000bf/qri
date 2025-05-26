@@ -46,6 +46,7 @@
     "@types/react-dom": "^18.0.6",
     "@types/w3c-image-capture": "^1.0.6",
     "@zxing/browser": "^0.1.4",
+    "barcode-detector": "^3.0.4",
     "classnames": "^2.3.1",
     "is-mobile": "^3.1.1",
     "mobx": "^6.6.1",

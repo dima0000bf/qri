@@ -23,6 +23,7 @@ import { installStore } from '@/store/install'
 import { Text } from '../_uikit/Text'
 
 export type CodeScanViewProps = {}
+
 export const CodeScanView = observer(({}: CodeScanViewProps) => {
   const nav = useNavigate()
 
@@ -30,6 +31,7 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
   const [scan] = useState(() => new BarcodeScan())
 
   const videBoxRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
 
   const { $settings } = settingsStore
   const flip = $orientation.$value === Orientation.landscape
@@ -38,7 +40,6 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
   // Start cam
   useMount(async () => {
     cam.stop()
-
     await cam.start($settings.camera?.name)
     await cam.setSize(
       (videBoxRef.current?.clientWidth || 0) * 2,
@@ -54,9 +55,12 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
   useEffect(() => {
     if (!cam.$stream) return
 
+    const video = videoRef.current
+    if (!video) return
+
     scan.stop()
 
-    scan.start(cam.$stream)
+    scan.start(video)
   }, [scan, cam.$stream])
 
   // Scan detected
@@ -96,9 +100,12 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
     <div className={style.code_scan_box}>
       <div ref={videBoxRef} className={style.video_box}>
         {cam && (
-          <WebCamRender className={cn(style.video, flip && style.flip)} cam={cam} />
+          <WebCamRender
+            className={cn(style.video, flip && style.flip)}
+            cam={cam}
+            fref={videoRef}
+          />
         )}
-        {/* <img src="https://picsum.photos/375/667" /> */}
       </div>
 
       <CornersFrame />

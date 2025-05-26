@@ -1,47 +1,48 @@
 import { ScanResult } from '@/types/img-scan-result'
-import { screenshotVideo, videoFromStream } from '@/util/video'
-import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser'
+import { screenshotVideo } from '@/util/video'
+import { BarcodeDetector, BarcodeFormat } from 'barcode-detector/ponyfill'
 import { action, makeObservable, observable } from 'mobx'
+
+const FORMATS: BarcodeFormat[] = ['qr_code', 'data_matrix']
 
 export class BarcodeScan {
   @observable.ref public $result?: ScanResult
 
-  private decoder?: IScannerControls
-  private video?: HTMLVideoElement
+  private scanLoop: any
 
   constructor() {
     makeObservable(this)
   }
 
-  public async scanImage(imgUrl: string) {
-    const reader = new BrowserMultiFormatReader()
+  public async scanImage(imgBlob: File) {
+    const detector = new BarcodeDetector({ formats: FORMATS })
 
-    const r = await reader.decodeFromImageUrl(imgUrl)
+    const r = await detector.detect(imgBlob)
+    console.log(r)
 
-    return r.getText()
+    return r.at(0)?.rawValue || ''
   }
 
   @action
-  public async start(videoStream: MediaStream) {
-    this.$result = undefined
+  public async start(videoEl: HTMLVideoElement) {
+    const detector = new BarcodeDetector({ formats: FORMATS })
 
-    this.video = videoFromStream(videoStream)
+    this.scanLoop = setInterval(async () => {
+      const results = await detector.detect(videoEl)
+      const first = results.at(0)
 
-    const reader = new BrowserMultiFormatReader()
-
-    this.decoder = await reader.decodeFromStream(videoStream, undefined, async result => {
-      if (!result) return (this.$result = undefined)
+      if (!first) return
+      if (!this.scanLoop) return
 
       this.$result = {
-        text: result.getText(),
-        imgUrl: await screenshotVideo(this.video!),
+        text: first.rawValue,
+        imgUrl: await screenshotVideo(videoEl),
       }
-    })
+    }, 300)
   }
 
   public stop() {
-    this.decoder?.stop()
-    this.video && (this.video.srcObject = null)
-    this.video?.remove()
+    clearInterval(this.scanLoop)
+    this.scanLoop = undefined
   }
 }

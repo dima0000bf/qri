@@ -32,7 +32,7 @@ export const ImageScanView = observer(() => {
         const scanner = new BarcodeScan()
 
         const result: ScanResult = {
-          text: await scanner.scanImage(url),
+          text: await scanner.scanImage(file),
           imgUrl: url,
         }
 

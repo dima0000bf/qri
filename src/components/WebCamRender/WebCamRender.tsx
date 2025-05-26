@@ -1,24 +1,22 @@
 import { WebCam } from '@/classes/WebCam'
 import { cn } from '@/util/cn'
-import { noop } from '@/util/noop'
 import { ClassProp } from '@/util/props'
 import { observer } from 'mobx-react-lite'
-import {
-  CSSProperties,
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react'
+import React, { CSSProperties, useEffect, useRef } from 'react'
 import style from './index.scss'
+import { nil } from '@/util/nil'
 
-export type WebCamRenderProps = ClassProp & {
+export type WebCamRenderProps = {
   cam: WebCam
-}
+  fref?: React.MutableRefObject<HTMLVideoElement | nil>
+} & ClassProp &
+  React.JSX.IntrinsicElements['video']
+
 export const WebCamRender = observer(
-  forwardRef<HTMLVideoElement | null, WebCamRenderProps>(({ cam, className }, fref) => {
+  ({ cam, className, fref, ...props }: WebCamRenderProps) => {
     const ref = useRef<HTMLVideoElement>(null)
+
+    if (fref) fref.current = ref.current
 
     // Handle passing stream to video node
     useEffect(() => {
@@ -33,11 +31,6 @@ export const WebCamRender = observer(
       }
     }, [cam.$stream])
 
-    useImperativeHandle<HTMLVideoElement | null, HTMLVideoElement | null>(
-      fref,
-      () => ref.current
-    )
-
     const flipStyle: CSSProperties = { transform: `scaleX(${cam.$flip})` }
 
     return (
@@ -49,7 +42,8 @@ export const WebCamRender = observer(
         playsInline
         controls={false}
         ref={ref}
+        {...props}
       ></video>
     )
-  })
+  }
 )
