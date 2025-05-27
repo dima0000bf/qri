@@ -19,6 +19,7 @@ import { htmlGenerator } from './tools/rollup/plugins/html'
 import { smartDelete } from './tools/rollup/plugins/smart-delete'
 import copyPlugin from 'rollup-plugin-copy'
 import { asyncReplace } from './tools/rollup/plugins/async-replace'
+import url from '@rollup/plugin-url'
 
 const PORT = 10001
 const LOCAL_IP = os.networkInterfaces().en0?.[1].address || ''
@@ -176,6 +177,12 @@ export default defineConfig(async () => {
       }),
 
       svgr({}),
+
+      url({
+        include: ['**/*.wasm'],
+        emitFiles: true,
+        fileName: '[name]-[hash][extname]',
+      }),
 
       ts(),
       cjs(),
