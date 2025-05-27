@@ -3,7 +3,7 @@ import { screenshotVideo } from '@/util/video'
 import { BarcodeDetector, BarcodeFormat } from 'barcode-detector/ponyfill'
 import { action, makeObservable, observable } from 'mobx'
 
-const FORMATS: BarcodeFormat[] = ['qr_code', 'data_matrix']
+const FORMATS: BarcodeFormat[] = ['any']
 
 export class BarcodeScan {
   @observable.ref public $result?: ScanResult

@@ -2,16 +2,24 @@ import { PropsWithChildren, ReactNode } from 'react'
 import { Dropdown, DropdownProps } from '../Dropdown'
 import { List, ListProps } from '../List'
 import { usePriorityState } from '@/hooks/usePriorityState'
-import { SelectProps } from '@/util/props'
+import { ClassProp, SelectProps } from '@/util/props'
 
 type Props = {
   dropdown?: Omit<DropdownProps, 'content'>
   list?: ListProps
 
   drawTitle?: (itemBody: ReactNode) => ReactNode
-} & SelectProps
+} & SelectProps &
+  ClassProp
 
-export function SelectList({ dropdown, list, selectId, onSelect, drawTitle }: Props) {
+export function SelectList({
+  dropdown,
+  list,
+  selectId,
+  onSelect,
+  drawTitle,
+  className,
+}: Props) {
   const [opened, setOpened] = usePriorityState(
     false,
     dropdown?.toggle,
@@ -33,6 +41,7 @@ export function SelectList({ dropdown, list, selectId, onSelect, drawTitle }: Pr
       toggle={opened}
       onToggle={setOpened}
       content={<List {...list} onClick={handleSelect} />}
+      className={className}
     >
       {drawTitle ? drawTitle(body) : body || '---'}
     </Dropdown>

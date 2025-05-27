@@ -1,7 +1,10 @@
 .title {
+  display: inline-block;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  display: flex;
-  flex-flow: row nowrap;
-  gap: 10px;
+.icon {
+  margin: 0;
 }

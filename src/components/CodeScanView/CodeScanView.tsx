@@ -108,7 +108,7 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
         )}
       </div>
 
-      <CornersFrame />
+      <CornersFrame className={style.corners_frame} />
 
       <div className={style.top_controls}>
         {showInstall ? (
@@ -140,7 +140,11 @@ export const CodeScanView = observer(({}: CodeScanViewProps) => {
             <FolderSVG />
           </Text>
         </Button>
-        <WebcamDropdownList selectId={cam.$deviceName} onSelect={handleCamSelect} />
+        <WebcamDropdownList
+          className={style.camera}
+          selectId={cam.$deviceName}
+          onSelect={handleCamSelect}
+        />
         <Link to={PATHS.history} className={style.settings}>
           <Button className={style.settings}>
             <Text shadowMode="blured-spot">
